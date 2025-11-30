@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kontak - KimiaKita</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .contact-layout{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start}
+    .profile-card{background:var(--panel);border-radius:12px;padding:1rem;box-shadow:0 8px 20px rgba(8,20,30,0.06);text-align:center}
+    .profile-card img{width:100%;border-radius:12px;margin-bottom:.75rem}
+    .profile-card h3{margin:.75rem 0 .35rem;color:var(--text)}
+    .profile-card p{margin:0;color:var(--muted);font-size:.95rem}
+    @media (max-width:900px){
+      .contact-layout{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">KimiaKita</a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="about.html">Tentang</a>
+        <a href="resources.html">Sumber</a>
+        <a href="contact.html" aria-current="page">Kontak</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Kontak</h1>
+      <p class="lead">Isi formulir berikut untuk bergabung atau menanyakan kegiatan. Hubungi tim kami di alamat atau melalui formulir.</p>
+
+      <div class="contact-layout">
+        <div>
+          <form id="contactForm" class="contact-form" method="post">
+            <label for="name">Nama</label>
+            <input id="name" name="name" type="text" required>
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required>
+
+            <label for="topic">Topik</label>
+            <select id="topic" name="topic">
+              <option value="join">Gabung Komunitas</option>
+              <option value="event">Informasi Acara</option>
+              <option value="resources">Sumber Belajar</option>
+              <option value="other">Lainnya</option>
+            </select>
+
+            <label for="message">Pesan</label>
+            <textarea id="message" name="message" rows="6" required></textarea>
+
+            <button class="btn" type="submit">Kirim</button>
+            <div id="formStatus" style="margin-top:.6rem;color:var(--muted)"></div>
+          </form>
+
+          <h2 style="margin-top:1.2rem">Alamat</h2>
+          <p>
+            Jl. Haji Awi Jatiluhur Jatisih Bekasi — Hubungi kami untuk informasi lokasi workshop.
+            <br>
+            <a href="https://maps.app.goo.gl/YLGJvP448VTh5uU3A" target="_blank" rel="noopener">Lihat di Google Maps</a>
+          </p>
+        </div>
+
+        <aside class="profile-card" aria-label="Foto lokasi">
+          <img src="pantai.jpeg" alt="Foto lokasi KimiaKita - pantai" loading="lazy">
+          <h3>Lokasi Kami</h3>
+          <p>Bekasi, Jawa Barat</p>
+          <p style="font-size:.9rem;margin-top:.5rem">Tempat pembelajaran kimia yang nyaman dan ramah.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2025 KimiaKita.</p>
+      <p>Haniya Mukhbita XIIC SAINTEK by VS CODE</p>
+    </div>
+  </footer>
+
+  <script>
+    // kirim form ke /api/contact
+    (function(){
+      const form = document.getElementById('contactForm');
+      const status = document.getElementById('formStatus');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        status.textContent = 'Mengirim...';
+        const data = {
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          topic: form.topic.value,
+          message: form.message.value.trim()
+        };
+        try {
+          const resp = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          const json = await resp.json();
+          if (resp.ok && json.ok) {
+            status.style.color = 'green';
+            status.textContent = 'Terima kasih — pesan telah dikirim.';
+            form.reset();
+          } else {
+            status.style.color = 'crimson';
+            status.textContent = json.error || 'Gagal mengirim pesan.';
+          }
+        } catch (err) {
+          status.style.color = 'crimson';
+          status.textContent = 'Gagal mengirim pesan (koneksi).';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
